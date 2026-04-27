@@ -17,36 +17,23 @@ def grade(submission, grade, feedback, dry_run=True):
 
     # check if feedback is already uploaded
     duplicate = False
-    try:
-        for comment in submission.submission_comments:
+    for comment in getattr(submission, 'submission_comments', []):
+        attachments = comment.get('attachments', []) if isinstance(comment, dict) else getattr(comment, 'attachments', [])
+
+        for attachment in attachments:
+            if duplicate:
+                break
+
+            url = attachment.get('url') if isinstance(attachment, dict) else getattr(attachment, 'url', None)
+            if url is None:
+                continue
+
             try:
-                attachments = comment.attachments
-            except KeyError:
-                attachments = []
+                contents = download(url).decode('utf-8')
+            except UnicodeDecodeError:
+                contents = ''
 
-            # print('Comment with:', len(attachments), 'attachments')
-            for attachment in attachments:
-                if duplicate:
-                    break
-
-                try:
-                    contents = download(attachment.url).decode('utf-8')
-                except UnicodeDecodeError:
-                    contents = ''
-
-                duplicate = duplicate or contents.strip() == feedback.strip()
-    except AttributeError as e:
-        con.print_error(
-            f'Unexpected Canvas API response structure\n'
-            f'Student ID: {submission.user_id}\n'
-            f'Missing field: submission_comments\n\n'
-            f'Run with --debug for details'
-        )
-        con.print_debug(
-            f'Missing attribute on submission object\n'
-            f'Submission repr: {repr(submission)}\n'
-            f'{con.format_exception_debug(e)}'
-        )
+            duplicate = duplicate or contents.strip() == feedback.strip()
 
     # upload feedback if new
     if duplicate:
