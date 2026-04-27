@@ -216,6 +216,7 @@ def write_file(
     try:
         mode = 'wb' if isinstance(content, bytes) else 'w'
         encoding = None if isinstance(content, bytes) else 'utf-8'
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
         with open(path, mode, encoding=encoding) as f:
             f.write(content)
     except (PermissionError, OSError) as e:
