@@ -114,7 +114,7 @@ def distribute(bags, verbose=True, debug=False):
         for _ in range(handins - avg):
             unass_ass_stack.append(bags[key].pop())
         # will loop if bag has too few handins
-        for _ in range(avg - handins - 1):
+        for _ in range(avg - handins):
             # We might pop from an empty stack, so we catch the exception
             # and just redistribute further later
             try:
